@@ -1,0 +1,18 @@
+# Render Blueprint: one free Node service serves both the frontend and the API.
+# No rootDir on purpose: the server reads the HTML page, graphs and GTFS files
+# from the repository root.
+services:
+  - type: web
+    name: metro-sync
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci --omit=dev --prefix nyc-transit-backend
+    startCommand: node nyc-transit-backend/server.js
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
